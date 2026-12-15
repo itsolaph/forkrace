@@ -1,0 +1,13 @@
+{
+  "name": "forkrace",
+  "version": "1.0.0",
+  "description": "ForkRace: Multi-model parallel coding arena powered by Archil millisecond sandbox forks, exposed preview ports, egress firewall, zero-cost pause, and durable disks.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "disk": "^1.21.1"
+  }
+}

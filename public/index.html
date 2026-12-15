@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ForkRace — Multi-Model Parallel Patch Arena on Archil</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">⚡</div>
+      <div>
+        <div class="brand-title">ForkRace <span class="badge-archil">ARCHIL</span></div>
+        <div class="brand-sub">Fork one warm Firecracker sandbox into parallel universes. Race frontier AI labs live.</div>
+      </div>
+    </div>
+    <div class="infra-pills">
+      <span class="pill pill-live" id="ssePill"><span class="dot"></span>LIVE</span>
+      <span class="pill" id="regionPill">region: loading…</span>
+      <button class="pill pill-btn" id="diskLedgerBtn" title="Browse durable Archil Disk ledger">
+        💾 <span id="diskPill">disk: loading…</span>
+      </button>
+      <button class="pill pill-btn pill-danger" id="cleanupBtn" title="Delete all sandboxes (durable disk survives)">
+        🗑 Cleanup VMs
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Control Deck -->
+    <section class="panel control-deck">
+      <div class="deck-top">
+        <div class="field-group scenario-group">
+          <label for="scenarioSelect">CHALLENGE REPOSITORY</label>
+          <div class="scenario-row">
+            <select id="scenarioSelect"></select>
+            <button class="btn btn-ghost" id="inspectCodeBtn">View Buggy Code</button>
+            <button class="btn btn-secondary" id="warmBaseBtn">🔥 Warm Golden Base</button>
+          </div>
+          <div class="scenario-sub" id="scenarioSubtitle"></div>
+        </div>
+
+        <div class="base-card" id="baseCard">
+          <div class="base-card-header">
+            <span class="label">GOLDEN BASE SANDBOX</span>
+            <span class="status-chip chip-idle" id="baseStatusChip">NOT WARMED</span>
+          </div>
+          <div class="base-meta" id="baseMeta">Click "Warm Golden Base" to pre-seed &amp; pause a reusable checkpoint before racing.</div>
+        </div>
+      </div>
+
+      <!-- 3 Racer Selectors -->
+      <div class="racers-config">
+        <div class="racers-label">COMPETING LABS (VIA NOUS PORTAL) · EACH GETS AN ISOLATED FIRECRACKER FORK WITH <code>egress: deny</code></div>
+        <div class="racer-pickers" id="racerPickers"></div>
+      </div>
+
+      <div class="launch-row">
+        <input
+          type="text"
+          id="customInstruction"
+          placeholder="Optional extra instruction for all agents (e.g. 'Add concise inline comments for each bug fix')..."
+        />
+        <button class="btn btn-primary btn-launch" id="startRaceBtn">
+          🏁 START FORKRACE (3× PARALLEL FORK)
+        </button>
+      </div>
+    </section>
+
+    <!-- Live Race Telemetry & Winner Actions -->
+    <section class="panel telemetry-bar hidden" id="telemetryBar">
+      <div class="telemetry-stats">
+        <div class="stat">
+          <span class="stat-label">RACE ID</span>
+          <span class="stat-val mono" id="statRaceId">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">BASE CHECKPOINT</span>
+          <span class="stat-val mono" id="statCheckpoint">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">3× PARALLEL FORK WALL</span>
+          <span class="stat-val mono accent" id="statForkWall">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">EGRESS FIREWALL</span>
+          <span class="stat-val mono green">DEFAULT DENY 🔒</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">DURABLE DISK LEDGER</span>
+          <span class="stat-val mono" id="statDiskPrefix">—</span>
+        </div>
+      </div>
+      <div class="telemetry-actions">
+        <button class="btn btn-amber" id="freezeLosersBtn" disabled>❄ Freeze Losers ($0/hr)</button>
+        <button class="btn btn-emerald" id="verifyDiskBtn" disabled>⚡ Verify Winner via disk.exec()</button>
+        <button class="btn btn-ghost" id="downloadDiffBtn" disabled>📥 Export Winner .diff</button>
+      </div>
+    </section>
+
+    <!-- Disk Verification Banner -->
+    <section class="panel verify-banner hidden" id="verifyBanner"></section>
+
+    <!-- 3-Column Live Race Grid -->
+    <section class="race-grid" id="raceGrid">
+      <div class="empty-arena">
+        <div class="empty-icon">🏁</div>
+        <h2>Ready at the Starting Line</h2>
+        <p>
+          Warm the Golden Base Sandbox once, then click <strong>START FORKRACE</strong>.<br />
+          Archil will branch the frozen Firecracker microVM into <strong>3 isolated universes in parallel</strong>,
+          race 3 frontier models simultaneously, boot live preview URLs side-by-side, and persist all diffs to a durable Archil Disk.
+        </p>
+      </div>
+    </section>
+
+    <!-- Pit Wall Event Log -->
+    <section class="panel log-panel">
+      <div class="log-header">
+        <span class="label">PIT WALL TELEMETRY STREAM</span>
+        <button class="btn btn-ghost btn-xs" id="clearLogBtn">Clear</button>
+      </div>
+      <div class="log-body mono" id="eventLog"></div>
+    </section>
+  </main>
+
+  <!-- Modal for Buggy Source / Disk Ledger Browser -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Inspector</h3>
+        <button class="btn btn-ghost btn-xs" id="modalCloseBtn">✕ Close</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
