@@ -1,8 +1,44 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { execSync } from "node:child_process";
 
 const DEFAULT_BASE_URL = "https://inference-api.nousresearch.com/v1";
+
+function isFresh(isoStr) {
+  if (!isoStr) return false;
+  const ts = Date.parse(isoStr);
+  return Number.isFinite(ts) && ts > Date.now() + 60_000;
+}
+
+function readHermesNousToken() {
+  const hermesAuth = path.join(os.homedir(), ".hermes", "auth.json");
+  if (!fs.existsSync(hermesAuth)) return null;
+  const auth = JSON.parse(fs.readFileSync(hermesAuth, "utf8"));
+  const nous = auth?.providers?.nous || {};
+  const baseUrl = (nous.inference_base_url || nous.base_url || DEFAULT_BASE_URL).replace(/\/$/, "");
+  // Prefer whichever credential is unexpired
+  if (nous.agent_key && isFresh(nous.agent_key_expires_at)) {
+    return { baseUrl, token: nous.agent_key, source: "hermes-agent-key" };
+  }
+  if (nous.access_token && isFresh(nous.expires_at)) {
+    return { baseUrl, token: nous.access_token, source: "hermes-access-token" };
+  }
+  // Auto-refresh via Hermes CLI if available
+  try {
+    execSync("hermes auth refresh nous", { stdio: "ignore", timeout: 15000 });
+    const refreshed = JSON.parse(fs.readFileSync(hermesAuth, "utf8"))?.providers?.nous || {};
+    const freshToken =
+      (refreshed.agent_key && isFresh(refreshed.agent_key_expires_at) ? refreshed.agent_key : null) ||
+      refreshed.access_token ||
+      refreshed.agent_key;
+    if (freshToken) return { baseUrl, token: freshToken, source: "hermes-refreshed" };
+  } catch {
+    // ignore if hermes CLI not installed
+  }
+  const fallback = nous.access_token || nous.agent_key;
+  return fallback ? { baseUrl, token: fallback, source: "hermes-fallback" } : null;
+}
 
 function resolveNousConfig() {
   const envKey = process.env.NOUS_API_KEY || process.env.OPENAI_API_KEY;
@@ -11,17 +47,8 @@ function resolveNousConfig() {
     return { baseUrl: envUrl.replace(/\/$/, ""), token: envKey, source: "env" };
   }
 
-  // Fallback: read authenticated Nous Portal token from Hermes CLI (~/.hermes/auth.json)
-  const hermesAuth = path.join(os.homedir(), ".hermes", "auth.json");
-  if (fs.existsSync(hermesAuth)) {
-    const auth = JSON.parse(fs.readFileSync(hermesAuth, "utf8"));
-    const nous = auth?.providers?.nous || {};
-    const token = nous.agent_key || nous.access_token;
-    const baseUrl = (nous.inference_base_url || nous.base_url || DEFAULT_BASE_URL).replace(/\/$/, "");
-    if (token) {
-      return { baseUrl, token, source: "hermes-nous-portal" };
-    }
-  }
+  const hermes = readHermesNousToken();
+  if (hermes) return hermes;
   throw new Error("No Nous Portal credentials found. Set NOUS_API_KEY in .env or sign in via `hermes portal`.");
 }
 
