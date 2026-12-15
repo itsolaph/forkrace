@@ -83,7 +83,7 @@ You can also enter any **custom instruction** before launching a race and swap a
 
 ### 1. Clone & Install
 ```bash
-git clone https://github.com/ebnuw/forkrace.git
+git clone https://github.com/itsolaph/forkrace.git
 cd forkrace
 npm install
 ```
