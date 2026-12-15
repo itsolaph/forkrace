@@ -271,57 +271,58 @@ const server = http.createServer((req, res) => {
 
   const calc = safeCompute();
   const isHealthy = suite.ok && calc.ok && !Number.isNaN(calc.data.total);
-  const badgeColor = isHealthy ? "#10b981" : "#ef4444";
-  const badgeBg = isHealthy ? "rgba(16,185,129,0.14)" : "rgba(239,68,68,0.15)";
-  const fmt = (v) => (typeof v === "number" && !Number.isNaN(v) ? "$" + v.toFixed(2) : "NaN / CRASH");
+  const statusInk = isHealthy ? "#146C43" : "#B42318";
+  const statusBg = isHealthy ? "#ECF7F1" : "#FEF3F2";
+  const statusBorder = isHealthy ? "#B7DFC9" : "#FECDCA";
+  const fmt = (v) => (typeof v === "number" && !Number.isNaN(v) ? "$" + v.toFixed(2) : "NaN");
 
   const html = \`<!doctype html>
 <html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Live Preview · \${LANE_NAME}</title>
+<title>Preview · \${LANE_NAME}</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: #090d16; color: #e2e8f0; padding: 14px; font-size: 13px;
+    font-family: "Geist", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    background: #FDFCFA; color: #121110; padding: 14px 16px; font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
   }
-  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
-  .pill { font-weight: 700; font-size: 11px; padding: 3px 8px; border-radius: 999px; color: \${badgeColor}; background: \${badgeBg}; border: 1px solid \${badgeColor}55; }
-  .meta { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10px; color: #94a3b8; }
-  .card { background: #111827; border: 1px solid \${isHealthy ? "#10b98144" : "#ef444455"}; border-radius: 10px; padding: 12px; }
-  .row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #1e293b; }
-  .row:last-child { border-bottom: none; }
-  .muted { color: #94a3b8; }
-  .total { font-size: 20px; font-weight: 800; color: \${badgeColor}; margin-top: 8px; display: flex; justify-content: space-between; align-items: baseline; }
-  .err { margin-top: 8px; padding: 8px; background: #450a0a; color: #fca5a5; border-radius: 6px; font-family: monospace; font-size: 11px; }
-  .tags { display: flex; gap: 5px; flex-wrap: wrap; margin: 8px 0; }
-  .tag { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #1e293b; color: #cbd5e1; font-family: monospace; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid #E4E2DE; gap: 8px; }
+  .pill { font-family: "Geist Mono", ui-monospace, monospace; font-weight: 600; font-size: 10.5px; padding: 2px 7px; border-radius: 4px; color: \${statusInk}; background: \${statusBg}; border: 1px solid \${statusBorder}; letter-spacing: 0.02em; }
+  .meta { font-family: "Geist Mono", ui-monospace, monospace; font-size: 10px; color: #6E6B66; }
+  .section-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #6E6B66; margin-bottom: 6px; }
+  .row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #EFECE7; }
+  .row:last-of-type { border-bottom: none; }
+  .muted { color: #6E6B66; }
+  .mono { font-family: "Geist Mono", ui-monospace, monospace; }
+  .tags { display: flex; gap: 5px; flex-wrap: wrap; padding: 7px 0; border-bottom: 1px solid #EFECE7; }
+  .tag { font-size: 10px; padding: 1px 6px; border-radius: 3px; background: #F4F2EE; border: 1px solid #E4E2DE; color: #4A4844; font-family: "Geist Mono", ui-monospace, monospace; }
+  .total { font-size: 17px; font-weight: 700; color: \${statusInk}; margin-top: 8px; padding-top: 8px; border-top: 1px solid #121110; display: flex; justify-content: space-between; align-items: baseline; letter-spacing: -0.02em; }
+  .err { margin-top: 8px; padding: 8px 10px; background: #FEF3F2; border: 1px solid #FECDCA; color: #B42318; border-radius: 5px; font-family: ui-monospace, monospace; font-size: 11px; }
 </style>
 </head>
 <body>
   <div class="top">
-    <span class="pill">\${isHealthy ? "✓ VERIFIED" : "✕ BROKEN"} · \${suite.pass}/\${suite.total} TESTS</span>
-    <span class="meta">vm:\${os.hostname().slice(0, 12)} · pid:\${process.pid}</span>
+    <span class="pill">\${isHealthy ? "PASS" : "FAIL"} · \${suite.pass}/\${suite.total}</span>
+    <span class="meta">host \${os.hostname().slice(0, 11)} · pid \${process.pid}</span>
   </div>
-  <div class="card">
-    <div style="font-weight:700;margin-bottom:6px;">Live Checkout Preview</div>
-    <div class="row"><span>2× Pro Plan (\$19.99)</span><span>\$39.98</span></div>
-    <div class="row"><span>10× Team Seats (\$12.00)</span><span>\$120.00</span></div>
-    <div class="tags">
-      <span class="tag">SAVE20</span><span class="tag">save20 (dup)</span><span class="tag">BOGUS</span>
-    </div>
-    \${calc.ok ? \`
-      <div class="row"><span class="muted">Volume Discount (15%)</span><span>-\${fmt(calc.data.volumeDiscount)}</span></div>
-      <div class="row"><span class="muted">Promo Discount</span><span>-\${fmt(calc.data.promoDiscount)}</span></div>
-      <div class="row"><span class="muted">Tax (8.25%)</span><span>\${fmt(calc.data.tax)}</span></div>
-      <div class="row"><span class="muted">Shipping</span><span>\${fmt(calc.data.shipping)}</span></div>
-      <div class="total"><span>TOTAL</span><span>\${fmt(calc.data.total)}</span></div>
-    \` : \`
-      <div class="err">Runtime crash: \${calc.error}</div>
-    \`}
+  <div class="section-title">Checkout Simulation</div>
+  <div class="row"><span>2× Pro Plan (\$19.99)</span><span class="mono">\$39.98</span></div>
+  <div class="row"><span>10× Team Seats (\$12.00)</span><span class="mono">\$120.00</span></div>
+  <div class="tags">
+    <span class="tag">SAVE20</span><span class="tag">save20 (dup)</span><span class="tag">BOGUS</span>
   </div>
+  \${calc.ok ? \`
+    <div class="row"><span class="muted">Volume discount (15%)</span><span class="mono">-\${fmt(calc.data.volumeDiscount)}</span></div>
+    <div class="row"><span class="muted">Promo discount</span><span class="mono">-\${fmt(calc.data.promoDiscount)}</span></div>
+    <div class="row"><span class="muted">Tax (8.25%)</span><span class="mono">\${fmt(calc.data.tax)}</span></div>
+    <div class="row"><span class="muted">Shipping</span><span class="mono">\${fmt(calc.data.shipping)}</span></div>
+    <div class="total"><span>Total</span><span class="mono">\${fmt(calc.data.total)}</span></div>
+  \` : \`
+    <div class="err">Runtime error: \${calc.error}</div>
+  \`}
 </body>
 </html>\`;
 
@@ -527,23 +528,26 @@ const server = http.createServer((req, res) => {
     return;
   }
   const sim = simulateTraffic();
-  const color = suite.ok ? "#10b981" : "#ef4444";
+  const ink = suite.ok ? "#146C43" : "#B42318";
+  const bg = suite.ok ? "#ECF7F1" : "#FEF3F2";
+  const bd = suite.ok ? "#B7DFC9" : "#FECDCA";
   const rows = sim.map(({ label, res: r }) => {
-    const c = r.status === 200 ? "#10b981" : r.status === 429 ? "#f59e0b" : "#ef4444";
-    return \`<div class="row"><span>\${label}</span><span style="color:\${c};font-weight:700;">HTTP \${r.status} (rem:\${r.remaining}, retry:\${r.retryAfterSec}s)</span></div>\`;
+    const c = r.status === 200 ? "#146C43" : r.status === 429 ? "#9A4D09" : "#B42318";
+    return \`<div class="row"><span>\${label}</span><span style="color:\${c};font-weight:600;">HTTP \${r.status} · rem \${r.remaining} · retry \${r.retryAfterSec}s</span></div>\`;
   }).join("");
 
   res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
   res.end(\`<!doctype html><html><head><meta charset="utf-8"/><style>
-    body{font-family:ui-sans-serif,sans-serif;background:#090d16;color:#e2e8f0;padding:14px;font-size:12px;margin:0}
-    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-    .pill{font-weight:700;font-size:11px;padding:3px 8px;border-radius:999px;color:\${color};background:\${color}22;border:1px solid \${color}55}
-    .card{background:#111827;border:1px solid \${color}44;border-radius:10px;padding:12px}
-    .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b;font-family:monospace;font-size:11px}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:"Geist",-apple-system,sans-serif;background:#FDFCFA;color:#121110;padding:14px 16px;font-size:12px;font-variant-numeric:tabular-nums}
+    .top{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #E4E2DE}
+    .pill{font-family:ui-monospace,monospace;font-weight:600;font-size:10.5px;padding:2px 7px;border-radius:4px;color:\${ink};background:\${bg};border:1px solid \${bd}}
+    .title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#6E6B66;margin-bottom:6px}
+    .row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #EFECE7;font-family:ui-monospace,monospace;font-size:11px}
     .row:last-child{border:none}
   </style></head><body>
-    <div class="top"><span class="pill">\${suite.ok ? "✓ VERIFIED" : "✕ BROKEN"} · \${suite.pass}/\${suite.total} TESTS</span><span style="color:#94a3b8;font-family:monospace;font-size:10px">vm:\${os.hostname().slice(0,12)} · pid:\${process.pid}</span></div>
-    <div class="card"><div style="font-weight:700;margin-bottom:6px">Live Rate-Limiter Traffic Probe</div>\${rows}</div>
+    <div class="top"><span class="pill">\${suite.ok ? "PASS" : "FAIL"} · \${suite.pass}/\${suite.total}</span><span style="color:#6E6B66;font-family:ui-monospace,monospace;font-size:10px">host \${os.hostname().slice(0,11)} · pid \${process.pid}</span></div>
+    <div class="title">Traffic Burst Probe</div>\${rows}
   </body></html>\`);
 });
 

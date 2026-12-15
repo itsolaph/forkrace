@@ -3,134 +3,154 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ForkRace — Multi-Model Parallel Patch Arena on Archil</title>
+  <title>ForkRace — Parallel Sandbox Racing on Archil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-logo">⚡</div>
-      <div>
-        <div class="brand-title">ForkRace <span class="badge-archil">ARCHIL</span></div>
-        <div class="brand-sub">Fork one warm Firecracker sandbox into parallel universes. Race frontier AI labs live.</div>
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="21" height="21" rx="3" />
+          <path d="M7 18V9.5a2.5 2.5 0 0 1 2.5-2.5H17" />
+          <path d="M12 18v-5.5a2 2 0 0 1 2-2H17" />
+          <circle cx="7" cy="18" r="1.4" fill="currentColor" stroke="none" />
+          <circle cx="17" cy="7" r="1.4" fill="currentColor" stroke="none" />
+          <circle cx="17" cy="10.5" r="1.4" fill="currentColor" stroke="none" />
+          <circle cx="12" cy="18" r="1.4" fill="currentColor" stroke="none" />
+        </svg>
+        <span class="brand-name">ForkRace</span>
+        <span class="brand-sep">/</span>
+        <span class="brand-desc">Parallel Firecracker sandboxes on Archil</span>
       </div>
-    </div>
-    <div class="infra-pills">
-      <span class="pill pill-live" id="ssePill"><span class="dot"></span>LIVE</span>
-      <span class="pill" id="regionPill">region: loading…</span>
-      <button class="pill pill-btn" id="diskLedgerBtn" title="Browse durable Archil Disk ledger">
-        💾 <span id="diskPill">disk: loading…</span>
-      </button>
-      <button class="pill pill-btn pill-danger" id="cleanupBtn" title="Delete all sandboxes (durable disk survives)">
-        🗑 Cleanup VMs
-      </button>
+
+      <nav class="infra-bar">
+        <span class="meta-chip" id="ssePill">
+          <span class="status-dot is-live"></span>
+          <span>Live</span>
+        </span>
+        <span class="meta-chip mono" id="regionPill">aws-us-east-1</span>
+        <button class="meta-chip meta-btn mono" id="diskLedgerBtn" title="Browse durable Archil Disk ledger">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+          <span id="diskPill">forkrace-ledger</span>
+        </button>
+        <button class="meta-chip meta-btn meta-danger" id="cleanupBtn" title="Delete active sandboxes while keeping the durable Archil Disk">
+          Cleanup VMs
+        </button>
+      </nav>
     </div>
   </header>
 
-  <main class="container">
-    <!-- Control Deck -->
-    <section class="panel control-deck">
-      <div class="deck-top">
-        <div class="field-group scenario-group">
-          <label for="scenarioSelect">CHALLENGE REPOSITORY</label>
-          <div class="scenario-row">
+  <main class="shell">
+    <!-- Workbench Strip -->
+    <section class="workbench">
+      <div class="wb-row wb-row-top">
+        <div class="wb-cell wb-scenario">
+          <div class="field-label">Challenge Repository</div>
+          <div class="inline-controls">
             <select id="scenarioSelect"></select>
-            <button class="btn btn-ghost" id="inspectCodeBtn">View Buggy Code</button>
-            <button class="btn btn-secondary" id="warmBaseBtn">🔥 Warm Golden Base</button>
+            <button class="btn btn-secondary" id="inspectCodeBtn">Inspect Source</button>
+            <button class="btn btn-secondary" id="warmBaseBtn">Warm Golden Base</button>
           </div>
-          <div class="scenario-sub" id="scenarioSubtitle"></div>
+          <p class="field-hint" id="scenarioSubtitle"></p>
         </div>
 
-        <div class="base-card" id="baseCard">
-          <div class="base-card-header">
-            <span class="label">GOLDEN BASE SANDBOX</span>
-            <span class="status-chip chip-idle" id="baseStatusChip">NOT WARMED</span>
+        <div class="wb-cell wb-base">
+          <div class="base-head">
+            <span class="field-label">Golden Base Sandbox</span>
+            <span class="tag tag-neutral" id="baseStatusChip">Not warmed</span>
           </div>
-          <div class="base-meta" id="baseMeta">Click "Warm Golden Base" to pre-seed &amp; pause a reusable checkpoint before racing.</div>
+          <div class="base-meta mono" id="baseMeta">Pre-seed &amp; pause once to branch parallel forks from a warm checkpoint.</div>
         </div>
       </div>
 
-      <!-- 3 Racer Selectors -->
-      <div class="racers-config">
-        <div class="racers-label">COMPETING LABS (VIA NOUS PORTAL) · EACH GETS AN ISOLATED FIRECRACKER FORK WITH <code>egress: deny</code></div>
+      <div class="wb-row wb-racers-row">
+        <div class="racers-head">
+          <span class="field-label">Competing Models via Nous Portal</span>
+          <span class="mono micro-note">Each lane runs in an isolated KVM fork · egress: default deny</span>
+        </div>
         <div class="racer-pickers" id="racerPickers"></div>
       </div>
 
-      <div class="launch-row">
+      <div class="wb-row wb-launch-row">
         <input
           type="text"
           id="customInstruction"
-          placeholder="Optional extra instruction for all agents (e.g. 'Add concise inline comments for each bug fix')..."
+          placeholder="Optional constraint for all models (e.g., keep helper functions minimal and well-commented)..."
         />
-        <button class="btn btn-primary btn-launch" id="startRaceBtn">
-          🏁 START FORKRACE (3× PARALLEL FORK)
+        <button class="btn btn-primary" id="startRaceBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span>Start ForkRace · 3× Parallel Fork</span>
         </button>
       </div>
     </section>
 
-    <!-- Live Race Telemetry & Winner Actions -->
-    <section class="panel telemetry-bar hidden" id="telemetryBar">
-      <div class="telemetry-stats">
-        <div class="stat">
-          <span class="stat-label">RACE ID</span>
-          <span class="stat-val mono" id="statRaceId">—</span>
+    <!-- Race Timing & Action Bar -->
+    <section class="timing-strip hidden" id="telemetryBar">
+      <div class="timing-metrics">
+        <div class="tm-item">
+          <span class="tm-k">Race</span>
+          <span class="tm-v mono" id="statRaceId">—</span>
         </div>
-        <div class="stat">
-          <span class="stat-label">BASE CHECKPOINT</span>
-          <span class="stat-val mono" id="statCheckpoint">—</span>
+        <div class="tm-item">
+          <span class="tm-k">Base Checkpoint</span>
+          <span class="tm-v mono" id="statCheckpoint">—</span>
         </div>
-        <div class="stat">
-          <span class="stat-label">3× PARALLEL FORK WALL</span>
-          <span class="stat-val mono accent" id="statForkWall">—</span>
+        <div class="tm-item">
+          <span class="tm-k">3× Fork Wall</span>
+          <span class="tm-v mono tm-strong" id="statForkWall">—</span>
         </div>
-        <div class="stat">
-          <span class="stat-label">EGRESS FIREWALL</span>
-          <span class="stat-val mono green">DEFAULT DENY 🔒</span>
+        <div class="tm-item">
+          <span class="tm-k">Egress Policy</span>
+          <span class="tm-v mono tm-ok">default: deny</span>
         </div>
-        <div class="stat">
-          <span class="stat-label">DURABLE DISK LEDGER</span>
-          <span class="stat-val mono" id="statDiskPrefix">—</span>
+        <div class="tm-item">
+          <span class="tm-k">Archil Disk Path</span>
+          <span class="tm-v mono" id="statDiskPrefix">—</span>
         </div>
       </div>
-      <div class="telemetry-actions">
-        <button class="btn btn-amber" id="freezeLosersBtn" disabled>❄ Freeze Losers ($0/hr)</button>
-        <button class="btn btn-emerald" id="verifyDiskBtn" disabled>⚡ Verify Winner via disk.exec()</button>
-        <button class="btn btn-ghost" id="downloadDiffBtn" disabled>📥 Export Winner .diff</button>
+      <div class="timing-actions">
+        <button class="btn btn-secondary" id="freezeLosersBtn" disabled>Freeze Losers ($0/hr)</button>
+        <button class="btn btn-secondary" id="verifyDiskBtn" disabled>Verify via disk.exec()</button>
+        <button class="btn btn-secondary" id="downloadDiffBtn" disabled>Export .diff</button>
       </div>
     </section>
 
-    <!-- Disk Verification Banner -->
-    <section class="panel verify-banner hidden" id="verifyBanner"></section>
+    <!-- Durable Disk Verification Strip -->
+    <section class="verify-strip hidden" id="verifyBanner"></section>
 
-    <!-- 3-Column Live Race Grid -->
-    <section class="race-grid" id="raceGrid">
-      <div class="empty-arena">
-        <div class="empty-icon">🏁</div>
-        <h2>Ready at the Starting Line</h2>
+    <!-- 3-Column Architectural Race Grid -->
+    <section class="arena" id="raceGrid">
+      <div class="arena-empty">
+        <div class="empty-kicker mono">01 · WARM ONCE &nbsp;/&nbsp; 02 · FORK ×3 &nbsp;/&nbsp; 03 · SHIP WINNER</div>
+        <h1>Race competing agents inside identical Firecracker forks.</h1>
         <p>
-          Warm the Golden Base Sandbox once, then click <strong>START FORKRACE</strong>.<br />
-          Archil will branch the frozen Firecracker microVM into <strong>3 isolated universes in parallel</strong>,
-          race 3 frontier models simultaneously, boot live preview URLs side-by-side, and persist all diffs to a durable Archil Disk.
+          Warm the Golden Base Sandbox once, then launch a parallel race. Archil clones the paused
+          microVM into three isolated branches in under two seconds, exposes live previews side by side,
+          freezes losing VMs at $0/hr, and verifies the winner on a fresh serverless <code>disk.exec()</code>.
         </p>
       </div>
     </section>
 
-    <!-- Pit Wall Event Log -->
-    <section class="panel log-panel">
-      <div class="log-header">
-        <span class="label">PIT WALL TELEMETRY STREAM</span>
-        <button class="btn btn-ghost btn-xs" id="clearLogBtn">Clear</button>
+    <!-- Minimal Audit Trace -->
+    <section class="trace-box">
+      <div class="trace-head">
+        <span class="field-label">Event Trace</span>
+        <button class="link-btn" id="clearLogBtn">Clear</button>
       </div>
-      <div class="log-body mono" id="eventLog"></div>
+      <div class="trace-body mono" id="eventLog"></div>
     </section>
   </main>
 
-  <!-- Modal for Buggy Source / Disk Ledger Browser -->
+  <!-- Modal Inspector -->
   <div class="modal-backdrop hidden" id="modalBackdrop">
     <div class="modal">
-      <div class="modal-header">
+      <div class="modal-head">
         <h3 id="modalTitle">Inspector</h3>
-        <button class="btn btn-ghost btn-xs" id="modalCloseBtn">✕ Close</button>
+        <button class="btn btn-secondary btn-sm" id="modalCloseBtn">Close</button>
       </div>
       <div class="modal-body" id="modalBody"></div>
     </div>
