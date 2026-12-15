@@ -2,7 +2,7 @@
 
 > **One warm Firecracker sandbox. Forked 3× in under 2 seconds. Three frontier AI labs race live in isolated, egress-locked microVMs with real test suites and live side-by-side web previews. Only the cleanest passing patch ships — losers freeze at $0/hr, and the winner is verified on a fresh serverless `disk.exec()`.**
 
-Built for the **[Archil Holiday Hackathon](https://archil.com/holiday-hackathon)** (`#ArchilHolidayHack`).
+Built for the **[Archil Holiday Hackathon](https://archil.com/holiday-hackathon)** (`#ArchilHolidayHack`) · **[▶ Watch 90s Live Demo on YouTube](https://youtu.be/Q2JmrSQELMQ)**
 
 ![ForkRace Live Arena on Archil](assets/forkrace-arena.png)
 
